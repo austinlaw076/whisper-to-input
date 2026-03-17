@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_overview"
+        android:icon="@drawable/ic_home"
+        android:title="@string/nav_overview" />
+    <item
+        android:id="@+id/nav_stt_providers"
+        android:icon="@drawable/ic_mic_settings"
+        android:title="@string/nav_stt" />
+    <item
+        android:id="@+id/nav_textops"
+        android:icon="@drawable/ic_text_ops"
+        android:title="@string/nav_textops" />
+    <item
+        android:id="@+id/nav_dictionary"
+        android:icon="@drawable/ic_dictionary"
+        android:title="@string/nav_dictionary" />
+    <item
+        android:id="@+id/nav_toggles"
+        android:icon="@drawable/ic_toggles"
+        android:title="@string/nav_toggles" />
+</menu>

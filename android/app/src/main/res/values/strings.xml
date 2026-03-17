@@ -15,18 +15,20 @@
     <string name="mic_permission_required">Whisper to Input requires microphone permission to work.</string>
     <string name="notification_permission_required">Whisper to Input requires notification permission to work.</string>
     <string name="microphone">Microphone</string>
-    <string name="successfully_set">Successfully set!</string>
+    <string name="successfully_set">Saved!</string>
     <string name="backspace_button_hint">Backspace Button</string>
     <string name="btn_previous_ime_hint">Switch To Previous Input Method</string>
     <string name="generate_logcat">Generate Recent Logcat</string>
+    <string name="desc_space_bar">Space Bar</string>
+    <string name="edit_button_hint">Edit last text by voice</string>
 
     <!-- Warning and Error Messages -->
     <string name="error_endpoint_unset">Error: Endpoint is not set in settings.</string>
     <string name="error_apikey_unset">Error: OpenAI API Key is not set in settings.</string>
+    <string name="error_name_required">Name is required.</string>
+    <string name="error_term_required">Term is required.</string>
 
-    <!-- Settings -->
-    <string name="whisper_to_input_settings_title">Whisper To Input Settings</string>
-    <string name="settings_btn_apply">Apply</string>
+    <!-- STT Backend Settings (kept for compatibility) -->
     <string name="settings_speech_to_text_backend">Speech to Text Backend</string>
     <string name="settings_speech_to_text_backend_desc">Use the official OpenAI API, Whisper ASR Webservice, or NVIDIA NIM backend.</string>
     <string name="settings_option_openai_api">OpenAI API</string>
@@ -35,50 +37,50 @@
     <string name="settings_option_openai_api_default_language">auto</string>
     <string name="settings_option_whisper_asr_webservice">Whisper ASR Webservice</string>
     <string name="settings_option_whisper_asr_webservice_default_endpoint">http://localhost:9000/asr</string>
-    <string name="settings_option_whisper_asr_webservice_default_model"></string> <!-- Empty default model -->
+    <string name="settings_option_whisper_asr_webservice_default_model"></string>
     <string name="settings_option_nvidia_nim">NVIDIA NIM</string>
     <string name="settings_option_nvidia_nim_default_endpoint">http://localhost:9000/v1/audio/transcriptions</string>
-    <string name="settings_option_nvidia_nim_default_model"></string> <!-- Empty default model -->
-    <string name="settings_option_nvidia_nim_default_language">multi</string> <!-- Empty default language -->
+    <string name="settings_option_nvidia_nim_default_model"></string>
+    <string name="settings_option_nvidia_nim_default_language">multi</string>
     <string-array name="settings_speech_to_text_backend_array">
         <item>@string/settings_option_openai_api</item>
         <item>@string/settings_option_whisper_asr_webservice</item>
         <item>@string/settings_option_nvidia_nim</item>
     </string-array>
-    <string name="settings_endpoint">Endpoint</string>
-    <string name="settings_endpoint_desc">The host and port for the OpenAI API, Whisper ASR Webservice, or NVIDIA NIM endpoint.</string>
-    <string name="settings_endpoint_hint"><![CDATA[e.g., http://<host>:<port>/asr]]></string>
+    <string name="settings_endpoint">Endpoint URL</string>
+    <string name="settings_endpoint_desc">The API endpoint URL for speech-to-text.</string>
+    <string name="settings_endpoint_hint"><![CDATA[e.g., https://api.openai.com/v1/audio/transcriptions]]></string>
     <string name="settings_language_code">Language Code</string>
-    <string name="settings_language_code_desc">The language code to be included in the request payload (e.g., en, zh).</string>
-    <string name="settings_language_code_hint">Enter Language Code (e.g., en, zh)</string>
+    <string name="settings_language_code_desc">The language code for transcription (e.g., en, zh, auto).</string>
+    <string name="settings_language_code_hint">e.g., en, zh, auto</string>
     <string name="settings_api_key">API Key</string>
-    <string name="settings_api_key_desc">The official OpenAI API Key to be used in requests.</string>
-    <string name="settings_api_key_hint">Enter OpenAI API Key…</string>
+    <string name="settings_api_key_desc">The API key for authentication.</string>
+    <string name="settings_api_key_hint">Enter API Key…</string>
     <string name="settings_model">Model</string>
-    <string name="settings_model_desc">The model to use for transcription (e.g., whisper-1).</string>
-    <string name="settings_model_hint">Enter model name (e.g., whisper-1)</string>
+    <string name="settings_model_desc">The model to use for transcription.</string>
+    <string name="settings_model_hint">e.g., whisper-1</string>
     <string name="settings_option_yes">Yes</string>
     <string name="settings_option_no">No</string>
     <string name="settings_auto_recording_start">Auto Recording Start</string>
-    <string name="settings_auto_recording_start_desc">Whether to automatically start recording upon opening the keyboard.</string>
+    <string name="settings_auto_recording_start_desc">Automatically start recording when the keyboard opens.</string>
     <string-array name="settings_auto_recording_start_array">
         <item>@string/settings_option_yes</item>
         <item>@string/settings_option_no</item>
     </string-array>
     <string name="settings_auto_switch_back">Auto Switch Back</string>
-    <string name="settings_auto_switch_back_desc">Automatically switch back to the previous keyboard after transcription.</string>
+    <string name="settings_auto_switch_back_desc">Switch back to previous keyboard after transcription completes.</string>
     <string-array name="settings_auto_switch_back_array">
         <item>@string/settings_option_yes</item>
         <item>@string/settings_option_no</item>
     </string-array>
     <string name="settings_add_trailing_space">Add Trailing Space</string>
-    <string name="settings_add_trailing_space_desc">Whether to add a trailing space after the transcribed text.</string>
+    <string name="settings_add_trailing_space_desc">Add a space after the transcribed text.</string>
     <string-array name="settings_add_trailing_space_array">
         <item>@string/settings_option_yes</item>
         <item>@string/settings_option_no</item>
     </string-array>
-    <string name="settings_postprocessing">Postprocessing</string>
-    <string name="settings_postprocessing_desc">Choose how to handle text postprocessing.</string>
+    <string name="settings_postprocessing">Chinese Text Conversion</string>
+    <string name="settings_postprocessing_desc">Convert between Traditional and Simplified Chinese.</string>
     <string name="settings_option_to_traditional">Convert to Traditional Chinese</string>
     <string name="settings_option_to_simplified">Convert to Simplified Chinese</string>
     <string name="settings_option_no_conversion">No Conversion</string>
@@ -87,6 +89,103 @@
         <item>@string/settings_option_to_simplified</item>
         <item>@string/settings_option_no_conversion</item>
     </string-array>
-    <string name="desc_space_bar">Space Bar</string>
 
+    <!-- Bottom Navigation -->
+    <string name="nav_overview">Overview</string>
+    <string name="nav_stt">STT Providers</string>
+    <string name="nav_textops">TextOps</string>
+    <string name="nav_dictionary">Dictionary</string>
+    <string name="nav_toggles">Toggles</string>
+
+    <!-- Overview Fragment -->
+    <string name="overview_subtitle">AI Dictation Keyboard</string>
+    <string name="overview_permissions_title">Permissions &amp; Setup</string>
+    <string name="permission_mic_checking">Checking microphone permission…</string>
+    <string name="permission_mic_granted">✓ Microphone permission granted</string>
+    <string name="permission_mic_denied">✗ Microphone permission denied</string>
+    <string name="btn_grant_permission">Grant Permission</string>
+    <string name="btn_enable_ime">Enable IME in System Settings</string>
+    <string name="btn_open_ime_settings">Open Input Method Settings</string>
+    <string name="overview_active_stt">Active STT Profile</string>
+    <string name="overview_active_textops">Active TextOps Profile</string>
+    <string name="overview_no_profile">None configured — tap to set up</string>
+    <string name="overview_quick_actions">Quick Actions</string>
+
+    <!-- STT Profile -->
+    <string name="stt_providers_subtitle">Configure speech-to-text backends. Set one as default for the keyboard.</string>
+    <string name="stt_add_profile">Add STT Profile</string>
+    <string name="stt_edit_profile">Edit STT Profile</string>
+    <string name="stt_profile_name_label">Profile Name</string>
+    <string name="stt_profile_name_hint">e.g., OpenAI Whisper</string>
+
+    <!-- TextOps Profile -->
+    <string name="textops_subtitle">Configure AI text editing. Used for voice-edit and polish features.</string>
+    <string name="textops_add_profile">Add TextOps Profile</string>
+    <string name="textops_edit_profile">Edit TextOps Profile</string>
+    <string name="textops_profile_name_label">Profile Name</string>
+    <string name="textops_profile_name_hint">e.g., GPT-4o Mini</string>
+    <string name="textops_endpoint_label">Chat API Endpoint</string>
+    <string name="textops_endpoint_hint">https://api.openai.com/v1/chat/completions</string>
+    <string name="textops_model_hint">e.g., gpt-4o-mini</string>
+    <string name="textops_system_prompt_label">System Prompt</string>
+    <string name="textops_system_prompt_hint">Instructions for the AI writing assistant…</string>
+
+    <!-- Dictionary -->
+    <string name="dictionary_subtitle">Keep, replace, or prefer specific terms in your transcriptions.</string>
+    <string name="dict_add_entry">Add Dictionary Entry</string>
+    <string name="dict_edit_entry">Edit Dictionary Entry</string>
+    <string name="dict_type_label">Entry Type</string>
+    <string name="dict_term_label">Term</string>
+    <string name="dict_term_hint">Word or phrase to match</string>
+    <string name="dict_replacement_label">Replace With</string>
+    <string name="dict_replacement_hint">Replacement text</string>
+    <string name="dict_type_keep">Keep (don\'t modify)</string>
+    <string name="dict_type_replace">Replace with another term</string>
+    <string name="dict_type_preferred">Preferred spelling</string>
+    <string-array name="dict_type_array">
+        <item>@string/dict_type_keep</item>
+        <item>@string/dict_type_replace</item>
+        <item>@string/dict_type_preferred</item>
+    </string-array>
+
+    <!-- Feature Toggles -->
+    <string name="toggles_subtitle">Configure keyboard behavior and AI post-processing.</string>
+    <string name="section_postprocessing">AI Post-Processing</string>
+    <string name="section_keyboard">Keyboard Behavior</string>
+    <string name="toggle_filler_removal">Filler Word Removal</string>
+    <string name="toggle_filler_removal_desc">Remove um, uh, like and similar filler words</string>
+    <string name="toggle_repetition_cleanup">Repetition Cleanup</string>
+    <string name="toggle_repetition_cleanup_desc">Remove repeated words and phrases</string>
+    <string name="toggle_auto_punctuation">Auto Punctuation</string>
+    <string name="toggle_auto_punctuation_desc">Automatically add punctuation based on speech patterns</string>
+    <string name="toggle_textops_polish">AI Polish (TextOps)</string>
+    <string name="toggle_textops_polish_desc">Polish every dictation using the default TextOps profile</string>
+
+    <!-- Common actions -->
+    <string name="add_profile">Add Profile</string>
+    <string name="add_entry">Add Entry</string>
+    <string name="set_as_default">Set as Default</string>
+    <string name="edit_profile">Edit Profile</string>
+    <string name="delete_profile">Delete Profile</string>
+    <string name="delete_entry">Delete Entry</string>
+    <string name="edit_entry">Edit Entry</string>
+    <string name="badge_default">DEFAULT</string>
+    <string name="btn_save">Save</string>
+    <string name="btn_delete">Delete</string>
+    <string name="confirm_delete_profile">Delete profile \'%s\'? This cannot be undone.</string>
+    <string name="confirm_delete_entry">Delete entry \'%s\'? This cannot be undone.</string>
+    <string name="profile_set_as_default">\'%s\' set as default.</string>
+
+    <!-- Edit Mode -->
+    <string name="edit_mode_idle">Tap mic to record command</string>
+    <string name="edit_mode_recording">Recording command…</string>
+    <string name="edit_mode_processing">Applying edit…</string>
+    <string name="edit_target_selection">Selected text</string>
+    <string name="edit_target_last_chunk">Last: %s</string>
+    <string name="edit_no_target">No text to edit. Select text or dictate first.</string>
+    <string name="edit_no_textops_profile">No TextOps profile configured. Add one in the Control Center.</string>
+
+    <!-- Settings kept for compatibility -->
+    <string name="whisper_to_input_settings_title">Whisper To Input Settings</string>
+    <string name="settings_btn_apply">Apply</string>
 </resources>

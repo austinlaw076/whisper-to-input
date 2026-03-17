@@ -19,13 +19,13 @@
 
 package com.example.whispertoinput.keyboard
 
-import android.util.Log
-import android.view.GestureDetector
+import android.content.Context
 import android.view.LayoutInflater
-import android.view.MotionEvent
 import android.view.View
+import android.widget.Button
 import android.widget.ImageButton
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.constraintlayout.widget.ConstraintLayout
@@ -41,14 +41,19 @@ private const val LOG_10_25000: Float = 4.398F
 private const val AMPLITUDE_ANIMATION_DURATION: Long = 500
 private val amplitudePowers: Array<Float> = arrayOf(0.5f, 1.0f, 2f, 3f)
 
+private val PUNCTUATION_CHARS = listOf(".", ",", "?", "!", ";", ":", "\"", "'", "(", ")", "[", "]", "-", "_", "/", "@", "#", "&", "%")
+
 class WhisperKeyboard {
-    private enum class KeyboardStatus {
-        Idle,             // Ready to start recording
-        Recording,       // Currently recording
-        Transcribing,    // Waiting for transcription results
+    enum class KeyboardStatus {
+        Idle,           // Ready to start recording
+        Recording,      // Currently recording dictation
+        Transcribing,   // Waiting for STT transcription
+        EditIdle,       // Edit mode: waiting to record command
+        EditRecording,  // Edit mode: recording command
+        EditTranscribing // Edit mode: calling TextOps API
     }
 
-    // Keyboard event listeners. Assignable custom behaviors upon certain UI events (user-operated).
+    // Keyboard event listeners
     private var onStartRecording: () -> Unit = { }
     private var onCancelRecording: () -> Unit = { }
     private var onStartTranscribing: (attachToEnd: String) -> Unit = { }
@@ -58,12 +63,21 @@ class WhisperKeyboard {
     private var onOpenSettings: () -> Unit = { }
     private var onEnter: () -> Unit = { }
     private var onSpaceBar: () -> Unit = { }
+    private var onTab: () -> Unit = { }
+    private var onPunctuation: (String) -> Unit = { }
+    private var onStartEditMode: () -> Unit = { }
+    private var onStartEditRecording: () -> Unit = { }
+    private var onStartEditTranscribing: () -> Unit = { }
+    private var onCancelEdit: () -> Unit = { }
     private var shouldShowRetry: () -> Boolean = { false }
 
-    // Keyboard Status
-    private var keyboardStatus: KeyboardStatus = KeyboardStatus.Idle
+    var keyboardStatus: KeyboardStatus = KeyboardStatus.Idle
+        private set
 
-    // Views & Keyboard Layout
+    // Edit mode target description
+    private var editTargetLabel: String = ""
+
+    // Views
     private var keyboardView: ConstraintLayout? = null
     private var buttonMic: ImageButton? = null
     private var buttonEnter: ImageButton? = null
@@ -71,12 +85,15 @@ class WhisperKeyboard {
     private var buttonRetry: ImageButton? = null
     private var labelStatus: TextView? = null
     private var buttonSpaceBar: ImageButton? = null
+    private var buttonTab: Button? = null
+    private var buttonEdit: ImageButton? = null
     private var waitingIcon: ProgressBar? = null
     private var buttonBackspace: BackspaceButton? = null
     private var buttonPreviousIme: ImageButton? = null
     private var buttonSettings: ImageButton? = null
     private var micRippleContainer: ConstraintLayout? = null
     private var micRipples: Array<ImageView> = emptyArray()
+    private var punctuationRow: LinearLayout? = null
 
     fun setup(
         layoutInflater: LayoutInflater,
@@ -88,36 +105,46 @@ class WhisperKeyboard {
         onButtonBackspace: () -> Unit,
         onEnter: () -> Unit,
         onSpaceBar: () -> Unit,
+        onTab: () -> Unit,
+        onPunctuation: (String) -> Unit,
         onSwitchIme: () -> Unit,
         onOpenSettings: () -> Unit,
+        onStartEditMode: () -> Unit,
+        onStartEditRecording: () -> Unit,
+        onStartEditTranscribing: () -> Unit,
+        onCancelEdit: () -> Unit,
         shouldShowRetry: () -> Boolean,
     ): View {
-        // Inflate the keyboard layout & assign views
         keyboardView = layoutInflater.inflate(R.layout.keyboard_view, null) as ConstraintLayout
-        buttonMic = keyboardView!!.findViewById(R.id.btn_mic) as ImageButton
-        buttonEnter = keyboardView!!.findViewById(R.id.btn_enter) as ImageButton
-        buttonCancel = keyboardView!!.findViewById(R.id.btn_cancel) as ImageButton
-        buttonRetry = keyboardView!!.findViewById(R.id.btn_retry) as ImageButton
-        labelStatus = keyboardView!!.findViewById(R.id.label_status) as TextView
-        buttonSpaceBar = keyboardView!!.findViewById(R.id.btn_space_bar) as ImageButton
-        waitingIcon = keyboardView!!.findViewById(R.id.pb_waiting_icon) as ProgressBar
-        buttonBackspace = keyboardView!!.findViewById(R.id.btn_backspace) as BackspaceButton
-        buttonPreviousIme = keyboardView!!.findViewById(R.id.btn_previous_ime) as ImageButton
-        buttonSettings = keyboardView!!.findViewById(R.id.btn_settings) as ImageButton
-        micRippleContainer = keyboardView!!.findViewById(R.id.mic_ripples) as ConstraintLayout
+        buttonMic = keyboardView!!.findViewById(R.id.btn_mic)
+        buttonEnter = keyboardView!!.findViewById(R.id.btn_enter)
+        buttonCancel = keyboardView!!.findViewById(R.id.btn_cancel)
+        buttonRetry = keyboardView!!.findViewById(R.id.btn_retry)
+        labelStatus = keyboardView!!.findViewById(R.id.label_status)
+        buttonSpaceBar = keyboardView!!.findViewById(R.id.btn_space_bar)
+        buttonTab = keyboardView!!.findViewById(R.id.btn_tab)
+        buttonEdit = keyboardView!!.findViewById(R.id.btn_edit)
+        waitingIcon = keyboardView!!.findViewById(R.id.pb_waiting_icon)
+        buttonBackspace = keyboardView!!.findViewById(R.id.btn_backspace)
+        buttonPreviousIme = keyboardView!!.findViewById(R.id.btn_previous_ime)
+        buttonSettings = keyboardView!!.findViewById(R.id.btn_settings)
+        micRippleContainer = keyboardView!!.findViewById(R.id.mic_ripples)
+        punctuationRow = keyboardView!!.findViewById(R.id.punctuation_row)
         micRipples = arrayOf(
-            keyboardView!!.findViewById(R.id.mic_ripple_0) as ImageView,
-            keyboardView!!.findViewById(R.id.mic_ripple_1) as ImageView,
-            keyboardView!!.findViewById(R.id.mic_ripple_2) as ImageView,
-            keyboardView!!.findViewById(R.id.mic_ripple_3) as ImageView
+            keyboardView!!.findViewById(R.id.mic_ripple_0),
+            keyboardView!!.findViewById(R.id.mic_ripple_1),
+            keyboardView!!.findViewById(R.id.mic_ripple_2),
+            keyboardView!!.findViewById(R.id.mic_ripple_3)
         )
 
-        // Hide buttonPreviousIme if necessary
         if (!shouldOfferImeSwitch) {
             buttonPreviousIme!!.visibility = View.GONE
         }
 
-        // Set onClick listeners
+        // Populate punctuation row
+        populatePunctuationRow(layoutInflater.context)
+
+        // Set listeners
         buttonMic!!.setOnClickListener { onButtonMicClick() }
         buttonEnter!!.setOnClickListener { onButtonEnterClick() }
         buttonCancel!!.setOnClickListener { onButtonCancelClick() }
@@ -125,12 +152,13 @@ class WhisperKeyboard {
         buttonSettings!!.setOnClickListener { onButtonSettingsClick() }
         buttonBackspace!!.setBackspaceCallback { onButtonBackspaceClick() }
         buttonSpaceBar!!.setOnClickListener { onButtonSpaceBarClick() }
+        buttonTab!!.setOnClickListener { onButtonTabClick() }
+        buttonEdit!!.setOnClickListener { onButtonEditClick() }
 
         if (shouldOfferImeSwitch) {
             buttonPreviousIme!!.setOnClickListener { onButtonPreviousImeClick() }
         }
 
-        // Set event listeners
         this.onStartRecording = onStartRecording
         this.onCancelRecording = onCancelRecording
         this.onStartTranscribing = onStartTranscribing
@@ -140,42 +168,60 @@ class WhisperKeyboard {
         this.onOpenSettings = onOpenSettings
         this.onEnter = onEnter
         this.onSpaceBar = onSpaceBar
+        this.onTab = onTab
+        this.onPunctuation = onPunctuation
+        this.onStartEditMode = onStartEditMode
+        this.onStartEditRecording = onStartEditRecording
+        this.onStartEditTranscribing = onStartEditTranscribing
+        this.onCancelEdit = onCancelEdit
         this.shouldShowRetry = shouldShowRetry
 
-        // Resets keyboard upon setup
         reset()
-
-        // Returns the keyboard view (non-nullable)
         return keyboardView!!
     }
 
+    private fun populatePunctuationRow(context: Context) {
+        val row = punctuationRow ?: return
+        row.removeAllViews()
+        for (char in PUNCTUATION_CHARS) {
+            val btn = Button(context).apply {
+                text = char
+                textSize = 16f
+                setTextColor(0xCCFFFFFF.toInt())
+                setPadding(16, 0, 16, 0)
+                minWidth = 0
+                minimumWidth = 0
+                background = null
+                setOnClickListener { onPunctuation(char) }
+            }
+            row.addView(btn)
+        }
+    }
+
     fun reset() {
+        editTargetLabel = ""
         setKeyboardStatus(KeyboardStatus.Idle)
     }
 
+    fun setEditTargetLabel(label: String) {
+        editTargetLabel = label
+    }
+
+    fun enterEditIdle(targetLabel: String) {
+        editTargetLabel = targetLabel
+        setKeyboardStatus(KeyboardStatus.EditIdle)
+    }
+
     fun updateMicrophoneAmplitude(amplitude: Int) {
-        if (keyboardStatus != KeyboardStatus.Recording) {
-            return
-        }
+        if (keyboardStatus != KeyboardStatus.Recording && keyboardStatus != KeyboardStatus.EditRecording) return
 
-        val clampedAmplitude = MathUtils.clamp(
-            amplitude,
-            AMPLITUDE_CLAMP_MIN,
-            AMPLITUDE_CLAMP_MAX
-        )
+        val clampedAmplitude = MathUtils.clamp(amplitude, AMPLITUDE_CLAMP_MIN, AMPLITUDE_CLAMP_MAX)
+        val normalizedPower = (log10(clampedAmplitude * 1f) - LOG_10_10) / (LOG_10_25000 - LOG_10_10)
 
-        // decibel-like calculation
-        val normalizedPower =
-            (log10(clampedAmplitude * 1f) - LOG_10_10) / (LOG_10_25000 - LOG_10_10)
-
-        // normalizedPower ranges from 0 to 1.
-        // The inner-most ripple should be the most sensitive to audio,
-        // represented by a gamma-correction-like curve.
         for (micRippleIdx in micRipples.indices) {
             micRipples[micRippleIdx].clearAnimation()
             micRipples[micRippleIdx].alpha = normalizedPower.pow(amplitudePowers[micRippleIdx])
-            micRipples[micRippleIdx].animate().alpha(0f).setDuration(AMPLITUDE_ANIMATION_DURATION)
-                .start()
+            micRipples[micRippleIdx].animate().alpha(0f).setDuration(AMPLITUDE_ANIMATION_DURATION).start()
         }
     }
 
@@ -200,85 +246,120 @@ class WhisperKeyboard {
         }
     }
 
+    private fun onButtonTabClick() {
+        onTab()
+    }
+
     private fun onButtonSpaceBarClick() {
-        // Upon button space bar click.
-        // Recording -> Start transcribing (with a whitespace included)
-        // else -> invokes onSpaceBar
-        if (keyboardStatus == KeyboardStatus.Recording) {
-            setKeyboardStatus(KeyboardStatus.Transcribing)
-            onStartTranscribing(" ")
-        } else {
-            onSpaceBar()
+        when (keyboardStatus) {
+            KeyboardStatus.Recording -> {
+                setKeyboardStatus(KeyboardStatus.Transcribing)
+                onStartTranscribing(" ")
+            }
+            KeyboardStatus.EditRecording -> {
+                setKeyboardStatus(KeyboardStatus.EditTranscribing)
+                onStartEditTranscribing()
+            }
+            else -> onSpaceBar()
         }
     }
 
     private fun onButtonBackspaceClick() {
-        // Currently, this onClick only makes a call to onButtonBackspace()
         this.onButtonBackspace()
     }
 
     private fun onButtonPreviousImeClick() {
-        // Currently, this onClick only makes a call to onSwitchIme()
         this.onSwitchIme()
     }
 
     private fun onButtonSettingsClick() {
-        // Currently, this onClick only makes a call to onOpenSettings()
         this.onOpenSettings()
     }
 
+    private fun onButtonEditClick() {
+        when (keyboardStatus) {
+            KeyboardStatus.Idle -> {
+                // Enter edit mode: service will determine target
+                onStartEditMode()
+            }
+            KeyboardStatus.EditIdle -> {
+                // Start recording command
+                setKeyboardStatus(KeyboardStatus.EditRecording)
+                onStartEditRecording()
+            }
+            KeyboardStatus.EditRecording -> {
+                // Finish command recording, send to TextOps
+                setKeyboardStatus(KeyboardStatus.EditTranscribing)
+                onStartEditTranscribing()
+            }
+            KeyboardStatus.EditTranscribing -> {
+                // Cancel
+                setKeyboardStatus(KeyboardStatus.Idle)
+                onCancelEdit()
+            }
+            else -> { /* no-op in dictation states */ }
+        }
+    }
+
     private fun onButtonMicClick() {
-        // Upon button mic click...
-        // Idle -> Start Recording
-        // Recording -> Finish Recording (without a newline)
-        // Transcribing -> Nothing (to avoid double-clicking by mistake, which starts transcribing and then immediately cancels it)
         when (keyboardStatus) {
             KeyboardStatus.Idle -> {
                 setKeyboardStatus(KeyboardStatus.Recording)
                 onStartRecording()
             }
-
             KeyboardStatus.Recording -> {
                 setKeyboardStatus(KeyboardStatus.Transcribing)
                 onStartTranscribing("")
             }
-
-            KeyboardStatus.Transcribing -> {
-                return
+            KeyboardStatus.EditIdle -> {
+                // Mic in edit mode → start recording command
+                setKeyboardStatus(KeyboardStatus.EditRecording)
+                onStartEditRecording()
+            }
+            KeyboardStatus.EditRecording -> {
+                // Stop command recording → send to TextOps
+                setKeyboardStatus(KeyboardStatus.EditTranscribing)
+                onStartEditTranscribing()
+            }
+            KeyboardStatus.Transcribing, KeyboardStatus.EditTranscribing -> {
+                return // avoid double-tap
             }
         }
     }
 
     private fun onButtonEnterClick() {
-        // Upon button enter click.
-        // Recording -> Start transcribing (with a newline included)
-        // else -> invokes onEnter
-        if (keyboardStatus == KeyboardStatus.Recording) {
-            setKeyboardStatus(KeyboardStatus.Transcribing)
-            onStartTranscribing("\r\n")
-        } else {
-            onEnter()
+        when (keyboardStatus) {
+            KeyboardStatus.Recording -> {
+                setKeyboardStatus(KeyboardStatus.Transcribing)
+                onStartTranscribing("\r\n")
+            }
+            KeyboardStatus.EditRecording -> {
+                setKeyboardStatus(KeyboardStatus.EditTranscribing)
+                onStartEditTranscribing()
+            }
+            else -> onEnter()
         }
     }
 
     private fun onButtonCancelClick() {
-        // Upon button cancel click.
-        // Recording -> Cancel
-        // Transcribing -> Cancel
-        // else -> nothing
-        if (keyboardStatus == KeyboardStatus.Recording) {
-            setKeyboardStatus(KeyboardStatus.Idle)
-            onCancelRecording()
-        } else if (keyboardStatus == KeyboardStatus.Transcribing) {
-            setKeyboardStatus(KeyboardStatus.Idle)
-            onCancelTranscribing()
+        when (keyboardStatus) {
+            KeyboardStatus.Recording -> {
+                setKeyboardStatus(KeyboardStatus.Idle)
+                onCancelRecording()
+            }
+            KeyboardStatus.Transcribing -> {
+                setKeyboardStatus(KeyboardStatus.Idle)
+                onCancelTranscribing()
+            }
+            KeyboardStatus.EditIdle, KeyboardStatus.EditRecording, KeyboardStatus.EditTranscribing -> {
+                setKeyboardStatus(KeyboardStatus.Idle)
+                onCancelEdit()
+            }
+            else -> {}
         }
     }
 
     private fun onButtonRetryClick() {
-        // Upon button retry click.
-        // Idle -> Retry
-        // else -> nothing
         if (keyboardStatus == KeyboardStatus.Idle) {
             setKeyboardStatus(KeyboardStatus.Transcribing)
             onStartTranscribing("")
@@ -294,9 +375,9 @@ class WhisperKeyboard {
                 buttonCancel!!.visibility = View.INVISIBLE
                 buttonRetry!!.visibility = if (shouldShowRetry()) View.VISIBLE else View.INVISIBLE
                 micRippleContainer!!.visibility = View.GONE
+                buttonEdit!!.alpha = 1.0f
                 keyboardView!!.keepScreenOn = false
             }
-
             KeyboardStatus.Recording -> {
                 labelStatus!!.setText(R.string.recording)
                 buttonMic!!.setImageResource(R.drawable.mic_pressed)
@@ -304,9 +385,9 @@ class WhisperKeyboard {
                 buttonCancel!!.visibility = View.VISIBLE
                 buttonRetry!!.visibility = View.INVISIBLE
                 micRippleContainer!!.visibility = View.VISIBLE
+                buttonEdit!!.alpha = 0.3f
                 keyboardView!!.keepScreenOn = true
             }
-
             KeyboardStatus.Transcribing -> {
                 labelStatus!!.setText(R.string.transcribing)
                 buttonMic!!.setImageResource(R.drawable.mic_transcribing)
@@ -314,10 +395,44 @@ class WhisperKeyboard {
                 buttonCancel!!.visibility = View.VISIBLE
                 buttonRetry!!.visibility = View.INVISIBLE
                 micRippleContainer!!.visibility = View.GONE
+                buttonEdit!!.alpha = 0.3f
+                keyboardView!!.keepScreenOn = true
+            }
+            KeyboardStatus.EditIdle -> {
+                val label = if (editTargetLabel.isNotEmpty())
+                    "✏ $editTargetLabel"
+                else
+                    keyboardView!!.context.getString(R.string.edit_mode_idle)
+                labelStatus!!.text = label
+                buttonMic!!.setImageResource(R.drawable.mic_idle)
+                waitingIcon!!.visibility = View.INVISIBLE
+                buttonCancel!!.visibility = View.VISIBLE
+                buttonRetry!!.visibility = View.INVISIBLE
+                micRippleContainer!!.visibility = View.GONE
+                buttonEdit!!.alpha = 1.0f
+                keyboardView!!.keepScreenOn = false
+            }
+            KeyboardStatus.EditRecording -> {
+                labelStatus!!.setText(R.string.edit_mode_recording)
+                buttonMic!!.setImageResource(R.drawable.mic_pressed)
+                waitingIcon!!.visibility = View.INVISIBLE
+                buttonCancel!!.visibility = View.VISIBLE
+                buttonRetry!!.visibility = View.INVISIBLE
+                micRippleContainer!!.visibility = View.VISIBLE
+                buttonEdit!!.alpha = 1.0f
+                keyboardView!!.keepScreenOn = true
+            }
+            KeyboardStatus.EditTranscribing -> {
+                labelStatus!!.setText(R.string.edit_mode_processing)
+                buttonMic!!.setImageResource(R.drawable.mic_transcribing)
+                waitingIcon!!.visibility = View.VISIBLE
+                buttonCancel!!.visibility = View.VISIBLE
+                buttonRetry!!.visibility = View.INVISIBLE
+                micRippleContainer!!.visibility = View.GONE
+                buttonEdit!!.alpha = 0.3f
                 keyboardView!!.keepScreenOn = true
             }
         }
-
         keyboardStatus = newStatus
     }
 }

@@ -36,6 +36,7 @@
         android:theme="@style/Theme.WhisperToInput"
         android:usesCleartextTraffic="true"
         tools:targetApi="31">
+
         <service android:name=".WhisperInputService"
             android:label="Whisper Input"
             android:permission="android.permission.BIND_INPUT_METHOD"
@@ -45,17 +46,36 @@
             </intent-filter>
             <meta-data android:name="android.view.im"
                 android:resource="@xml/method" />
-
         </service>
+
         <activity
             android:name=".MainActivity"
-            android:exported="true">
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".ui.SttProfileEditActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity"
+            android:windowSoftInputMode="adjustResize"/>
+
+        <activity
+            android:name=".ui.TextOpsProfileEditActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity"
+            android:windowSoftInputMode="adjustResize"/>
+
+        <activity
+            android:name=".ui.DictionaryEntryEditActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity"
+            android:windowSoftInputMode="adjustResize"/>
+
     </application>
 
 </manifest>

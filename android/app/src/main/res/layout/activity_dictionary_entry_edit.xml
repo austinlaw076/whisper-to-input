@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/theme_rich_black">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp"
+        android:paddingBottom="48dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/dict_type_label"
+            android:textColor="#AAFFFFFF"
+            android:textSize="12sp"
+            android:layout_marginBottom="4dp"/>
+        <Spinner
+            android:id="@+id/spinner_type"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:entries="@array/dict_type_array"
+            android:layout_marginBottom="20dp"/>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/dict_term_label"
+            android:textColor="#AAFFFFFF"
+            android:textSize="12sp"
+            android:layout_marginBottom="4dp"/>
+        <EditText
+            android:id="@+id/et_term"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/dict_term_hint"
+            android:inputType="text"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#55FFFFFF"
+            android:backgroundTint="#55FFFFFF"
+            android:layout_marginBottom="20dp"/>
+
+        <TextView
+            android:id="@+id/label_replacement"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/dict_replacement_label"
+            android:textColor="#AAFFFFFF"
+            android:textSize="12sp"
+            android:layout_marginBottom="4dp"
+            android:visibility="gone"/>
+        <EditText
+            android:id="@+id/et_replacement"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/dict_replacement_hint"
+            android:inputType="text"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#55FFFFFF"
+            android:backgroundTint="#55FFFFFF"
+            android:layout_marginBottom="32dp"
+            android:visibility="gone"/>
+
+        <Button
+            android:id="@+id/btn_save"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/btn_save"/>
+
+    </LinearLayout>
+</ScrollView>
